@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>세틀마이어 바시티 자켓 커스텀 | 소나이</title>
+<style>
+/* 식스샵에서도 이 블록 안의 스타일만 바뀝니다. 배경색과 강조색은 여기서 수정합니다. */
+.sj-workshop {
+  --paper:#f8f6ef; --ink:#272923; --faint:#625f54; --rule:#cfccbf; --wine:#632c38;
+  width:100%; max-width:1220px; margin:0 auto; padding:clamp(15px,3vw,42px);
+  box-sizing:border-box; color:var(--ink); font:15px/1.5 "Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  letter-spacing:normal; text-align:left; background:var(--paper); word-break:keep-all; color-scheme:light;
+}
+.sj-workshop *, .sj-workshop *::before, .sj-workshop *::after {box-sizing:border-box}
+.sj-workshop :is(h2,h3,p,figure,dl,dd,fieldset,legend) {margin:0; padding:0}
+.sj-workshop button,.sj-workshop select {font:inherit; color:inherit; letter-spacing:normal}
+.sj-workshop button {cursor:pointer; appearance:none; border:1px solid var(--rule); border-radius:3px; background:#fffefa; min-height:44px; padding:8px 12px; line-height:1.3}
+.sj-workshop button:focus-visible,.sj-workshop select:focus-visible,.sj-workshop summary:focus-visible {outline:3px solid #94601a;outline-offset:2px}
+.sj-workshop button:disabled {opacity:.45;cursor:default}
+.sj-workshop button[aria-pressed=true],.sj-workshop .sj-primary {color:#fffefa; background:var(--wine);border-color:var(--wine)}
+.sj-workshop .sj-head {border-top:3px solid var(--ink);padding:19px 0 17px;display:flex;align-items:end;gap:20px;justify-content:space-between}
+.sj-workshop .sj-brand {font:italic bold clamp(19px,2.2vw,25px)/1.1 Georgia,serif;color:var(--wine);margin-bottom:7px}
+.sj-workshop h2 {font-size:clamp(23px,2.8vw,36px);font-weight:750;line-height:1.22;letter-spacing:-.055em}
+.sj-workshop .sj-hint {font-size:14px;color:var(--faint);line-height:1.6}
+.sj-workshop .sj-layout {display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+.sj-workshop .sj-figure {min-width:0;align-self:start;position:sticky;top:12px;padding:14px 18px 14px 0}
+.sj-workshop .sj-stage {border:1px solid #cec7b7; background:radial-gradient(ellipse at 49% 38%,#faf8f0 12%,#ede9dd 100%); background-color:#efede3; position:relative;overflow:hidden}
+.sj-workshop .sj-stagebar {height:42px;padding:0 13px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sj-workshop .sj-code {font:600 12px/1.2 'Courier New',monospace;letter-spacing:.06em;color:#514f45}
+.sj-workshop .sj-zoom {display:flex;gap:2px}
+.sj-workshop .sj-zoom button {font-size:12px;min-height:34px;padding:4px 10px;border-color:transparent;background:transparent;color:var(--faint)}
+.sj-workshop .sj-zoom button[aria-pressed=true] {background:#fffdf5;color:var(--ink);border-color:var(--rule)}
+.sj-workshop .sj-drawing {width:100%;height:auto;aspect-ratio:600/465;display:block;max-height:510px}
+.sj-workshop .sj-caption {display:flex;align-items:baseline;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;padding:10px 2px;color:var(--faint);font-size:13px}
+.sj-workshop .sj-caption strong {font-size:15px;color:var(--ink)}
+.sj-workshop .sj-options {padding:14px 0 20px 20px;border-left:1px solid var(--rule);min-width:0}
+.sj-workshop .sj-tabs {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 21px;border-bottom:1px solid var(--rule)}
+.sj-workshop .sj-tabs button {border:0;border-bottom:3px solid transparent;background:transparent;color:var(--faint);border-radius:0;padding:8px 2px;font-size:14px;white-space:nowrap}
+.sj-workshop .sj-tabs button[aria-pressed=true] {border-color:var(--wine);color:var(--wine);font-weight:bold}
+.sj-workshop h3 {font-size:16px;line-height:1.4;font-weight:700}
+.sj-workshop .sj-field {min-width:0;border:0;margin:0 0 18px}
+.sj-workshop .sj-field legend,.sj-workshop .sj-field label,.sj-workshop .sj-label {display:block;font-weight:bold;margin-bottom:7px;font-size:15px}
+.sj-workshop .sj-row {display:flex;flex-wrap:wrap;gap:6px}
+.sj-workshop .sj-row button {font-size:14px}
+.sj-workshop select {height:44px;max-width:100%;width:100%;border:1px solid #a7a495;background:#fffefa;border-radius:3px;padding:0 9px;font-size:16px}
+.sj-workshop .sj-duo {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+.sj-workshop .sj-colors {display:grid;grid-template-columns:repeat(auto-fit,minmax(106px,1fr));gap:5px}
+.sj-workshop .sj-chip {display:flex;align-items:center;gap:7px;text-align:left;font-size:13px;min-width:0;padding:5px 6px;overflow-wrap:anywhere}
+.sj-workshop .sj-dot {width:16px;height:19px;flex:0 0 auto;border:1px solid #0003;border-radius:2px;background:var(--sw)}
+.sj-workshop .sj-tip {color:var(--faint);font-size:13px;margin:9px 0;line-height:1.55}
+.sj-workshop .sj-summary {display:grid;grid-template-columns:max-content 1fr;gap:0;margin:7px 0 15px}
+.sj-workshop .sj-summary dt,.sj-workshop .sj-summary dd {padding:7px 0;border-bottom:1px solid var(--rule);font-size:14px}
+.sj-workshop .sj-summary dt {color:var(--faint);padding-right:18px}
+.sj-workshop .sj-summary dd {text-align:right}
+.sj-workshop .sj-status {display:block;min-height:1.4em;font-size:13px;color:var(--wine);margin-top:5px}
+.sj-workshop .sj-band {display:block;border:1px solid #0003;height:28px;margin:-4px 0 14px}
+.sj-workshop .sj-manual {display:block;width:100%;min-height:110px;font:14px/1.5 monospace}
+.sj-workshop .sj-mobile-color {display:none}
+.sj-workshop [hidden] {display:none!important}
+@media(max-width:740px) {
+  .sj-workshop {padding:12px clamp(8px,3vw,18px)}
+  .sj-workshop .sj-head {display:block;padding:12px 0}
+  .sj-workshop .sj-head .sj-hint {margin-top:5px;font-size:13px}
+  .sj-workshop .sj-layout {display:block}
+  .sj-workshop .sj-figure {position:relative;top:auto;padding:8px 0 0}
+  .sj-workshop .sj-drawing {height:clamp(180px,31svh,285px);max-height:none}
+  .sj-workshop .sj-stagebar {height:44px}
+  .sj-workshop .sj-zoom button {min-height:44px}
+  .sj-workshop .sj-caption {padding:6px 1px;font-size:12px}
+  .sj-workshop .sj-options {border-left:0;padding:0 0 12px}
+  .sj-workshop .sj-tabs {margin-bottom:13px}
+  .sj-workshop .sj-chip {font-size:13px}
+  .sj-workshop .sj-mobile-color {display:block;margin-bottom:9px}
+  .sj-workshop .sj-colors {grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
+}
+@media(min-width:741px) and (max-width:950px){.sj-workshop .sj-options{padding-left:12px}.sj-workshop .sj-head{display:block}}
+@media print {.sj-workshop .sj-options,.sj-workshop .sj-zoom{display:none}.sj-workshop .sj-layout{display:block}.sj-workshop .sj-figure{position:static}}
+</style></head><body>
+<section class="sj-workshop" aria-label="세틀마이어 바시티 자켓 커스텀">
+  <header class="sj-head">
+    <div><p class="sj-brand" lang="en">Settlemier’s Jackets</p><h2>바시티 자켓 커스텀</h2></div>
+    <p class="sj-hint">어깨와 카라를 고른 뒤 원단과 니트 색을 맞춰보세요.</p>
+  </header>
+  <div class="sj-layout">
+    <figure class="sj-figure">
+      <div class="sj-stage">
+        <div class="sj-stagebar"><span class="sj-code"></span><div class="sj-zoom" role="group" aria-label="도안 확대">
+          <button type="button" data-zoom="front">앞모습</button><button type="button" data-zoom="collar">카라 확대</button>
+        </div></div>
+        <svg class="sj-drawing" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 465" role="img" aria-label="선택한 바시티 자켓 도안"></svg>
+      </div>
+      <figcaption class="sj-caption"><strong class="sj-caption-model"></strong><span>화면 색상은 원단과 차이가 있습니다.</span></figcaption>
+    </figure>
+    <div class="sj-options">
+      <div class="sj-tabs" role="group" aria-label="편집 항목">
+        <button type="button" data-tab="shape">형태</button><button type="button" data-tab="fabric">원단·배색</button>
+        <button type="button" data-tab="trim">니트 트림</button><button type="button" data-tab="summary">선택 사양</button>
+      </div>
+      <div class="sj-fields"></div>
+      <p class="sj-status" role="status"></p>
+      <textarea class="sj-manual" aria-label="직접 복사할 선택 사양" readonly hidden></textarea>
+    </div>
+  </div>
+  <noscript>자켓 도안을 보려면 브라우저에서 자바스크립트를 켜 주세요.</noscript>
+</section>
+<script>
+(() => {
+  'use strict';
+  // 색상명과 화면 대표색. 각 소재에 지정된 차트만 사용합니다.
+  const PALETTES = {
+    "wool": {
+      "Black": "#262425",
+      "Heather Gray": "#636364",
+      "Dark Brown": "#381204",
+      "Camel": "#a98761",
+      "Vegas Gold": "#c8bc8c",
+      "Old Gold": "#bb8113",
+      "Gold": "#e49612",
+      "7K": "#2e1340",
+      "Purple": "#42175e",
+      "Maroon": "#3d060e",
+      "Dark Red": "#570304",
+      "Cardinal": "#6f0405",
+      "Mid. Cardinal": "#8d080b",
+      "Scarlet": "#c3090f",
+      "Navy": "#080d35",
+      "Dark Royal": "#111366",
+      "Royal Blue": "#171a9a",
+      "Columbia Blue": "#2878b5",
+      "Kelly Green": "#00652c",
+      "Dark Green": "#001c0b",
+      "Orange": "#c6530d"
+    },
+    "leather": {
+      "Black": "#1a1517",
+      "Gray": "#6f7074",
+      "Light Gray": "#a3a4a6",
+      "White": "#ebebeb",
+      "Champagne": "#d4cfc3",
+      "Cream": "#bcb5a5",
+      "Vegas Gold": "#a08f61",
+      "Bone": "#ccb782",
+      "7K": "#370c5b",
+      "Purple": "#551e75",
+      "Maroon": "#500117",
+      "Cardinal": "#830103",
+      "Scarlet": "#b81e1c",
+      "Orange": "#c35e0e",
+      "Gold": "#c38928",
+      "Lemon": "#dacb10",
+      "Dark Navy": "#222632",
+      "Navy": "#18204f",
+      "Royal Blue": "#131f95",
+      "Columbia Blue": "#0e599d",
+      "Teal": "#017173",
+      "Jade": "#01655f",
+      "Kelly Green": "#004d19",
+      "Dark Green": "#082b0e",
+      "Dark Brown": "#330d00",
+      "Nutmeg": "#682603",
+      "Soft Black": "#1c1819",
+      "Soft White": "#e6e6e6",
+      "Soft Navy": "#0d124a",
+      "Soft Scarlet": "#b1130d",
+      "Soft Orange": "#b63a07"
+    },
+    "knit": {
+      "Black": "#100f11",
+      "Gray": "#8b8d90",
+      "Heather Gray": "#747675",
+      "Champagne": "#d3cec0",
+      "Camel": "#9e7d57",
+      "Vegas Gold": "#bcb181",
+      "Old Gold": "#b0780b",
+      "Gold": "#da8702",
+      "7K": "#2d1d38",
+      "Purple": "#4c1769",
+      "Maroon": "#470505",
+      "Dark Red": "#4c0102",
+      "Cardinal": "#670101",
+      "Mid. Cardinal": "#8b0206",
+      "Scarlet": "#bc040d",
+      "Orange": "#bd5406",
+      "Navy": "#1b2141",
+      "Dark Royal": "#0b1061",
+      "Royal Blue": "#141f94",
+      "Columbia Blue": "#1e6eab",
+      "Kelly Green": "#015b20",
+      "Dark Green": "#133524",
+      "Dark Brown": "#3c2112",
+      "Bright White": "#ebecec",
+      "Lemon": "#ddd03f",
+      "Pink": "#cd6d93",
+      "Jade": "#01746d"
+    },
+    "snap": {
+      "Black": "#1a1a18",
+      "Flat Black": "#38383a",
+      "Gray": "#7d8184",
+      "White": "#d3d8db",
+      "Dark Brown": "#391f10",
+      "Camel": "#b28e6a",
+      "Champagne": "#dbd0a8",
+      "Pink": "#f3a0c3",
+      "Dark Red": "#6d282b",
+      "Cardinal": "#852f32",
+      "Mid. Cardinal": "#af2f36",
+      "Scarlet": "#d62d30",
+      "Orange": "#dd6833",
+      "Old Gold": "#d29e4d",
+      "Gold": "#e59b30",
+      "Lemon": "#e3d623",
+      "Maroon": "#642e43",
+      "Purple": "#543672",
+      "Navy": "#1f243e",
+      "Royal Blue": "#1b1aa2",
+      "Columbia Blue": "#5f9cd2",
+      "Teal": "#117074",
+      "Kelly Green": "#0c7240",
+      "Dark Green": "#193b2b",
+      "Silver": "#ededed",
+      "Antique Silver": "#7b6e63",
+      "Brass": "#a88d5a",
+      "Antique Brass": "#544124",
+      "7K": "#35163e",
+      "Dark Royal": "#262b72",
+      "Vegas Gold": "#dfcf97",
+      "Nickle": "#bcbdbc",
+      "Ant. Nickle": "#837f76"
+    }
+  };
+  // 띠의 폭은 봉제선(0)에서 바깥 끝(1)까지의 비율입니다. s는 줄무늬, f는 페더입니다.
+  const STYLES = [
+    ['한 줄',[[.39,.61,'s']]], ['두 줄',[[.23,.42,'s'],[.56,.76,'s']]],
+    ['한 줄과 페더',[[.34,.38,'f'],[.38,.62,'s'],[.62,.66,'f']]],
+    ['두 줄과 페더',[[.17,.21,'f'],[.21,.40,'s'],[.40,.44,'f'],[.56,.60,'f'],[.60,.79,'s'],[.79,.83,'f']]],
+    ['세 줄',[[.2,.4,'f'],[.4,.6,'s'],[.6,.8,'f']]],
+    ['한 줄과 간격을 둔 페더',[[.30,.34,'f'],[.40,.60,'s'],[.66,.70,'f']]],
+    ['페더 두 줄',[[.35,.39,'f'],[.61,.65,'f']]], ['페더 네 줄',[[.16,.20,'f'],[.36,.40,'f'],[.56,.60,'f'],[.76,.80,'f']]],
+    ['무지',[]], ['끝줄',[[.79,1,'s']]], ['같은 폭 세 가지 색',[[0,1/3,'f'],[1/3,2/3,'s']]],
+    ['좁은 세 줄',[[.18,.27,'f'],[.44,.53,'f'],[.70,.79,'f']]],
+    ['페더 세 줄',[[.27,.31,'f'],[.47,.51,'f'],[.67,.71,'f']]],
+    ['가운데가 넓은 세 줄',[[.16,.35,'s'],[.35,.65,'f'],[.65,.84,'s']]],
+    ['디지털 스트라이프',[[.39,.61,'s']]]
+  ];
+  const SHOULDERS = {S:'셋인',R:'래글런',GS:'거싯 셋인'};
+  const COLLARS = {'1':'니트 카라',B:'바이런 카라',KB:'니트 바이런 카라',H:'후드',roll:'롤넥(숄카라)'};
+  const LOCATIONS = {all:'카라·커프스·밑단',lower:'커프스·밑단',collar:'카라만',cuffs:'커프스만',hem:'밑단만'};
+  const MATERIALS = {leather:'가죽',wool:'울'};
+  const PARTS = {body:'몸판',sleeve:'소매',pocket:'포켓 입술',snap:'스냅',collar:'카라'};
+  const TRIMS = {main:'바탕색',s:'스트라이프 색',f:'페더 색'};
+  const ACRYLIC = ['Bright White','Lemon','Pink','Jade'];
+  const INITIAL = {shoulder:'S',collarType:'1',material:'leather',body:'',sleeve:'',pocket:'',snap:'',collar:'',
+    main:'',s:'',f:'',style:9,where:'all',patch:''};
+  const neutral = {body:'#dbd6c9',sleeve:'#ece8de',pocket:'#bcb5a6',snap:'#a19d90',main:'#b6b1a3',s:'#f8f1de',f:'#8d7650'};
+
+  const activeKnit = state => !['B','H'].includes(state.collarType);
+  const modelCode = state => state.collarType === 'roll' ? 'SR-1' : state.shoulder + '-' + state.collarType;
+  function materialFor(key, state) {
+    if (key === 'sleeve') return state.material;
+    if (key === 'pocket') return 'leather';
+    if (key === 'snap') return 'snap';
+    if (key === 'body' || (key === 'collar' && !activeKnit(state))) return 'wool';
+    return 'knit';
+  }
+  function color(key, state) {
+    if (key === 'collar' && !state.collar) return color(activeKnit(state) ? 'main' : 'body', state);
+    return PALETTES[materialFor(key,state)][state[key]] || neutral[key];
+  }
+  function stripeApplies(part,state) {
+    return state.where === 'all' || state.where === part || (state.where === 'lower' && part !== 'collar');
+  }
+  function stroke(d, width=1, opacity=.42, extra='') {
+    return '<path d="'+d+'" fill="none" stroke="#29281f" stroke-width="'+width+'" opacity="'+opacity+'" stroke-linecap="round" stroke-linejoin="round" '+extra+'/>';
+  }
+  function face(d, fill) {
+    return '<path d="'+d+'" fill="'+fill+'"/>';
+  }
+  const mirror = markup => '<g transform="translate(600 0) scale(-1 1)">'+markup+'</g>';
+  const both = markup => markup + mirror(markup);
+  // 한 쌍의 베지어 곡선이 립의 양쪽 가장자리입니다. 모든 띠와 리브는 같은 경계에서 보간합니다.
+  function contour(a,b,t) {return a.map((v,i)=>Math.round((v+(b[i]-v)*t)*100)/100)}
+  function curve(p) {return 'M'+p[0]+' '+p[1]+' C'+p.slice(2).join(' ')}
+  function strip(a,b,from,to) {
+    const lo=contour(a,b,from), hi=contour(a,b,to);
+    return curve(lo)+' L'+hi[6]+' '+hi[7]+' C'+[hi[4],hi[5],hi[2],hi[3],hi[0],hi[1]].join(' ')+' Z';
+  }
+  const curves = {
+  knit:[[266,41,246,56,230,98,265,110],[280,31,269,46,282,100,300,117]],
+    roll:[[258,39,223,58,224,120,299,127],[276,25,267,47,276,100,305,115]],
+    cuff:[[51,352,66,357,90,366,111,373],[41,386,55,392,75,399,94,403]],
+    hem:[[173,382,202,386,251,386,280,385],[176,417,209,421,255,421,280,420]]
+  };
+  function drawJacket(st, uid) {
+    const ink='#39372d', body=color('body',st), sleeve=color('sleeve',st), trim=color('main',st);
+    const ref = name => 'url(#'+uid+'-'+name+')';
+    const defs=[];
+    const def=(name,tag,attributes,contents)=>defs.push('<'+tag+' id="'+uid+'-'+name+'" '+attributes+'>'+contents+'</'+tag+'>');
+    def('grain','pattern','patternUnits="userSpaceOnUse" width="5.5" height="5.5"',
+      '<path d="M.3 1l.9-.4m2.2 2.1l1-.3M1.2 4.4l.65-.3" fill="none" stroke="#fff" opacity=".10" stroke-width=".55"/><circle cx="2.6" cy=".7" r=".4" fill="#211c16" opacity=".13"/>');
+    def('shine','linearGradient','x1="0" x2="1" y1="0" y2=".32"',
+      '<stop stop-color="#12100d" stop-opacity=".15"/><stop offset=".3" stop-color="white" stop-opacity=".18"/><stop offset=".58" stop-color="white" stop-opacity=".02"/><stop offset="1" stop-color="#181610" stop-opacity=".14"/>');
+    def('digi','pattern','patternUnits="userSpaceOnUse" width="4" height="5"',
+      '<path fill="'+trim+'" d="M0 0h1v1H0zM2 2h1v1H2zM.5 3.5h.8v1H.5z"/>');
+    function part(name,d,fill,detail='') {
+      def(name,'clipPath','',face(d,'#fff'));
+      return '<g data-piece="'+name+'">'+face(d,fill)+'<g clip-path="'+ref(name)+'">'+detail+'</g>'+stroke(d,1.5,.78)+'</g>';
+    }
+    function ribbon(name,pair,base,area) {
+      const [a,b]=pair, d=strip(a,b,0,1);
+      let detail='';
+      if (stripeApplies(area,st)) {
+        for (const [start,end,key] of STYLES[st.style-1][1]) {
+          const band=strip(a,b,start,end);
+          detail+=face(band,color(key,st));
+          if(st.style===15) detail+=face(band,ref('digi'));
+        }
+      }
+      // 촘촘한 편직 골은 띠와 직각으로 두며, 디테일 전체를 해당 파트에 클리핑합니다.
+      function point(c,t) {
+        const u=1-t;
+        return [0,1].map(i=>u*u*u*c[i]+3*u*u*t*c[i+2]+3*u*t*t*c[i+4]+t*t*t*c[i+6]);
+      }
+      const count=area==='hem'?55:34;
+      for(let i=1;i<count;i++){
+        const t=i/count; detail+=stroke('M'+point(a,t).join(' ')+' L'+point(b,t).join(' '),.65,.20);
+      }
+      return part(name,d,base,detail);
+    }
+    // 소매와 몸판이 공유하는 암홀. 역방향으로도 같은 제어점을 사용해야 경계가 벌어지지 않습니다.
+    const raglan=st.shoulder==='R';
+    const join=raglan?[248,64,204,99,180,151,163,216]:[150,98,167,119,170,177,163,216];
+    const [x,y,a,b,c,e,endX,endY]=join;
+    const seam=curve(join);
+    const down=' C'+a+' '+b+' '+c+' '+e+' '+endX+' '+endY;
+    const up=' C'+c+' '+e+' '+a+' '+b+' '+x+' '+y;
+    const shoulderOuter=raglan?' Q183 77 150 98':'';
+    const sleevePath='M'+x+' '+y+shoulderOuter+' C130 105 110 133 101 164 L71 242 Q63 263 65 277 Q55 297 52 321 L46 346 Q45 351 51 352 C66 357 90 366 111 373 Q122 371 124 359 L146 288 Q152 269 151 260 Q161 235 163 216'+up+' Z';
+    const sleeveDetails=face(sleevePath,ref(st.material==='wool'?'grain':'shine'))+
+      stroke('M69 267q10-7 24-4m-26 10q12-4 23-3m42 15q-11 5-14 16m-71 43q8-3 14 5m32 15q8-8 10-17',1.25,.32)+
+      stroke('M61 311q5-17 13-25m66-34q-6 18-17 27',1,.18);
+    const leftBody='M300 89 Q266 70 248 64 '+(raglan?'':'Q183 77 150 98')+down+
+      ' Q163 246 160 292 Q155 353 166 377 Q168 381 173 382 C202 386 251 386 280 385 L300 385 Z';
+    const bodice=part('body',leftBody,body,face(leftBody,ref('grain'))+
+      stroke('M165 356q7 20 16 25m7-3q-5-9-3-15m22 17q-3-7-1-12m53 15q3-6 5-10',1.1,.32));
+    const welt='M182 336 L219 287 Q220 285 222 287 L230 293 L192 345 Q191 347 189 345 Z';
+    const pocket=part('pocket',welt,color('pocket',st),stroke('M187 341l39-52',1.4,.7));
+    let garment=both(part('sleeve',sleevePath,sleeve,sleeveDetails))+
+      both(ribbon('cuff',curves.cuff,trim,'cuffs'))+both(ribbon('hem',curves.hem,trim,'hem'))+
+      both(bodice)+both(stroke(seam,2,.65));
+    if(st.shoulder==='GS'){
+      const gusset='M150 98 C167 119 170 177 163 216 Q158 230 157 238 C174 221 178 144 164 93 Z';
+      garment+=both(part('gusset',gusset,body,face(gusset,ref('grain'))));
+    }
+    garment+=both(pocket);
+    // 앞단 아래까지 이어지는 울 여밈과 가운데 스냅 두 개.
+    const tab='M278 384 Q300 385 322 384 L322 420 Q300 421 278 420 Z';
+    garment+=part('hem-placket',tab,body,face(tab,ref('grain')))+stroke('M295 113L295 420',2,.78)+
+      stroke('M291.5 119L291.5 418',.75,.40,'stroke-dasharray="2 2"');
+    const collarBase=color('collar',st);
+    const back='M249 66 Q254 41 273 31 Q297 21 327 31 Q345 41 351 66 L312 106 H287 Z';
+    const lining='M267 66 Q300 51 333 66 Q325 96 300 118 Q276 100 267 66 Z';
+    garment+=part('back-collar',back,collarBase,stroke('M266 51 Q300 36 334 51',1.5,.44))+
+      part('neck-opening',lining,'#302f29',stroke('M279 74 Q300 65 321 74',2,.9));
+    if(st.collarType==='1' || st.collarType==='roll'){
+      const roll=st.collarType==='roll';
+      garment+=both(ribbon('collar',curves[roll?'roll':'knit'],collarBase,'collar'));
+      if(roll) garment+=both(stroke('M266 38 Q237 73 249 97',1.4,.33));
+    } else if(st.collarType==='H'){
+      const hood='M299 118 Q265 115 242 103 Q226 87 229 62 Q226 32 245 23 Q266 12 300 14 Q334 12 355 23 Q374 32 371 62 Q374 87 358 103 Q335 115 301 118 Q328 91 334 53 Q301 36 266 53 Q271 90 299 118 Z';
+      garment+=part('hood',hood,collarBase,face(hood,ref('grain'))+stroke('M233 67 Q236 37 257 34 Q300 23 343 34 Q363 40 367 66',1.3,.5));
+    } else {
+      // 바이런의 앞쪽 뾰족한 끝. 니트 바이런의 줄무늬도 같은 외곽 안에만 표시합니다.
+      const flap='M270 36 Q250 46 238 64 Q241 89 251 114 L298 89 Q283 66 282 40 Z';
+      let details=face(flap,ref('grain'))+stroke('M241 65q4 24 12 43l40-20',.85,.45);
+      if(st.collarType==='KB'){
+        const a=[259,39,247,59,240,86,243,119], b=[283,36,277,58,280,86,285,110];
+        const segments=stripeApplies('collar',st)?STYLES[st.style-1][1]:[];
+        for(const [start,end,key] of segments){
+          const band=strip(a,b,start,end);details+=face(band,color(key,st));
+          if(st.style===15)details+=face(band,ref('digi'));
+        }
+        for(let i=0;i<32;i++) details+=stroke('M230 '+(41+2.6*i)+'l73 24',.7,.20);
+      }
+      garment+=both(part('collar',flap,collarBase,details));
+    }
+    if(st.patch){
+      const letter='<text x="363" y="215" text-anchor="middle" font-family="Georgia,serif" font-size="48" font-weight="bold" fill="#f0dfb5" stroke="#554033" stroke-width="2.4" paint-order="stroke">'+st.patch+'</text>';
+      garment+='<g data-piece="patch">'+letter+'</g>';
+    }
+    const snap=color('snap',st);
+    const metal=['Silver','Antique Silver','Brass','Antique Brass','Nickle','Ant. Nickle'].includes(st.snap);
+    for(const cy of [133,184,235,286,337,391,409]){
+      garment+='<g data-piece="snap"><circle cx="303" cy="'+cy+'" r="4.7" fill="'+snap+'" stroke="'+ink+'" stroke-width=".85"/>'+
+      '<path d="M300.4 '+(cy-.5)+'q.6-2.2 3.3-2.3" stroke="white" opacity="'+(metal?.85:.45)+'" stroke-width="1.05" fill="none"/></g>';
+    }
+    return '<defs>'+defs.join('')+'</defs>'+garment;
+  }
+
+  function mount(root) {
+    if(root.dataset.sjReady) return;
+    root.dataset.sjReady='1';
+    const uid='sj'+Math.random().toString(36).slice(2,10);
+    const $=selector=>root.querySelector(selector);
+    const drawing=$('.sj-drawing'),fields=$('.sj-fields'),status=$('.sj-status'),manual=$('.sj-manual');
+    let state={...INITIAL},tab='shape',zoom='front',fabricKey='body',trimKey='main';
+    // 어깨·카라 조합의 품번은 소나이 오더 가이드 1쪽을 따릅니다.
+    const options=(pairs,selected)=>Object.entries(pairs).map(([value,label])=>
+      '<option value="'+value+'"'+(String(selected)===value?' selected':'')+'>'+label+'</option>').join('');
+    const choice=(key,value,label,selected)=>'<button type="button" data-key="'+key+'" data-value="'+value+
+      '" aria-pressed="'+(String(selected)===String(value))+'">'+label+'</button>';
+    const group=(title,buttons)=>'<fieldset class="sj-field"><legend>'+title+'</legend><div class="sj-row">'+buttons+'</div></fieldset>';
+    const select=(title,key,pairs,selected)=>'<div class="sj-field"><label for="'+uid+'-'+key+'">'+title+
+      '</label><select id="'+uid+'-'+key+'" data-key="'+key+'">'+options(pairs,selected)+'</select></div>';
+    const choices=(key,pairs,value)=>Object.entries(pairs).map(([v,l])=>choice(key,v,l,value)).join('');
+    function colorName(key) {
+      if(key==='collar'&&!state.collar) return activeKnit(state)?'트림 바탕색과 동일':'몸판과 동일';
+      if(materialFor(key,state)==='knit' && ACRYLIC.includes(state[key])) return state[key]+' (아크릴)';
+      return state[key] || '미선택';
+    }
+    function palette(key,title) {
+      const list=PALETTES[materialFor(key,state)];
+      const chips=Object.entries(list).map(([name,hex])=>
+        '<button class="sj-chip" type="button" data-key="'+key+'" data-value="'+name+'" aria-pressed="'+
+        (state[key]===name)+'"><i class="sj-dot" aria-hidden="true" style="--sw:'+hex+'"></i>'+name+'</button>').join('');
+      const clear=key==='collar'?(activeKnit(state)?'트림 바탕색과 맞추기':'몸판과 맞추기'):'색 선택 해제';
+      const quick='<select class="sj-mobile-color" aria-label="'+title+' 빠른 선택" data-key="'+key+'">'+
+        options(Object.fromEntries([['',key==='collar'?clear:'색을 선택하세요'],...Object.keys(list).map(v=>[v,v])]),state[key])+'</select>';
+      return '<fieldset class="sj-field"><legend>'+title+' · '+colorName(key)+'</legend>'+quick+'<div class="sj-colors">'+chips+
+        '</div></fieldset><div class="sj-row"><button type="button" data-key="'+key+'" data-value="">'+clear+'</button></div>';
+    }
+    function shapeFields(){
+      const collars={...COLLARS};
+      if(state.shoulder!=='S') delete collars.roll;
+      return group('어깨',choices('shoulder',SHOULDERS,state.shoulder))+
+        group('카라',choices('collarType',collars,state.collarType))+
+        '<p class="sj-tip">'+({S:'셋인은 어깨 끝에서 소매가 시작합니다.',R:'래글런은 목둘레에서 겨드랑이까지 절개선이 이어집니다.',GS:'거싯 셋인은 암홀을 따라 천을 한 폭 더 댑니다.'}[state.shoulder])+' '+
+        ({'1':'니트 카라는 목에 낮게 섭니다.',B:'바이런 카라는 울 원단을 접어 앞 끝을 뾰족하게 내립니다.',KB:'니트 바이런은 접히는 카라에 니트 배색을 넣을 수 있습니다.',roll:'롤넥은 높게 올라온 니트를 바깥으로 둥글게 접습니다.',H:'후드는 뒤로 젖힌 정면 모습입니다.'}[state.collarType])+'</p>'+
+        select('가슴 패치','patch',Object.fromEntries(['',...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(c=>[c,c?'이니셜 '+c+' (예시)':'패치 없음'])),state.patch)+
+        (state.patch?'<p class="sj-tip">착용자 왼쪽 가슴에 배치한 예시입니다. 패치의 크기와 도안은 주문 상담에서 정합니다.</p>':'');
+    }
+    function fabricFields(){
+      return group('색을 바꿀 부위',choices('fabricKey',PARTS,fabricKey))+
+        (fabricKey==='sleeve'?group('소매 소재',choices('material',MATERIALS,state.material)):'')+
+        palette(fabricKey,PARTS[fabricKey]+' 색');
+    }
+    function trimFields(){
+      const list=Object.fromEntries(STYLES.map(([name],i)=>[i+1,'No.'+(i+1)+' '+name]));
+      const locations=activeKnit(state)?LOCATIONS:{lower:'커프스·밑단',cuffs:'커프스만',hem:'밑단만'};
+      const segments=STYLES[state.style-1][1], keys=['main',...Object.keys(TRIMS).filter(k=>segments.some(seg=>seg[2]===k))];
+      if(!keys.includes(trimKey)) trimKey='main';
+      const colors=Object.fromEntries(keys.map(k=>[k,TRIMS[k]]));
+      const stops=[],base=color('main',state);
+      let last=0;
+      for(const [a,b,k] of segments){
+        if(a>last)stops.push(base+' '+last*100+'% '+a*100+'%');
+        stops.push(color(k,state)+' '+a*100+'% '+b*100+'%');last=b;
+      }
+      if(last<1)stops.push(base+' '+last*100+'% 100%');
+      const pattern='linear-gradient(90deg,'+stops.join(',')+')';
+      return '<div'+(segments.length?' class="sj-duo"':'')+'>'+select('시보리 패턴','style',list,state.style)+
+        (segments.length?select('줄무늬 적용 부위','where',locations,state.where):'')+'</div>'+
+        '<span class="sj-band" role="img" aria-label="시보리 배색 견본" style="background:'+pattern+'"></span>'+
+        (keys.length>1?group('편직 색상',choices('trimKey',colors,trimKey)):'')+palette(trimKey,TRIMS[trimKey])+
+        '<p class="sj-tip">Bright White, Lemon, Pink, Jade는 아크릴 트림 색상입니다.</p>';
+    }
+    function summaryRows(){
+      const rows=[['모델',modelCode(state)+' · '+SHOULDERS[state.shoulder]+' / '+COLLARS[state.collarType]],
+        ['몸판 울',colorName('body')],['소매 '+MATERIALS[state.material],colorName('sleeve')],
+        ['포켓 가죽',colorName('pocket')],['스냅',colorName('snap')],['카라 색',colorName('collar')],['니트 바탕색',colorName('main')],
+        ['트림 패턴','No.'+state.style+' '+STYLES[state.style-1][0]]];
+      const segs=STYLES[state.style-1][1];
+      if(segs.length) rows.push(['줄무늬 부위',LOCATIONS[state.where]]);
+      for(const k of ['s','f']) if(segs.some(seg=>seg[2]===k)) rows.push([TRIMS[k],colorName(k)]);
+      rows.push(['가슴 패치',state.patch?'이니셜 '+state.patch+' (예시)':'없음']);
+      return rows;
+    }
+    function summaryFields(){
+      return '<h3>내 자켓 사양</h3><dl class="sj-summary">'+summaryRows().map(([k,v])=>'<dt>'+k+'</dt><dd>'+v+'</dd>').join('')+
+        '</dl><div class="sj-row"><button type="button" class="sj-primary" data-action="png">도안 PNG 저장</button>'+
+        '<button type="button" data-action="copy">사양 복사</button><button type="button" data-action="svg">SVG 저장</button>'+
+        '<button type="button" data-action="json">JSON 복사</button><button type="button" data-action="reset">처음부터</button></div>';
+    }
+    function render(restore) {
+      const keep=restore?.matches('[data-key]')?{key:restore.dataset.key,value:restore.dataset.value}:null;
+      root.querySelectorAll('[data-tab]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.tab===tab)));
+      root.querySelectorAll('[data-zoom]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.zoom===zoom)));
+      $('.sj-code').textContent='MODEL / '+modelCode(state);
+      $('.sj-caption-model').textContent=SHOULDERS[state.shoulder]+' · '+COLLARS[state.collarType];
+      drawing.setAttribute('viewBox',zoom==='collar'?'192 0 216 167':'0 0 600 465');
+      drawing.setAttribute('aria-label',modelCode(state)+' '+COLLARS[state.collarType]+' '+(zoom==='collar'?'확대':'앞모습'));
+      drawing.innerHTML=drawJacket(state,uid);
+      fields.innerHTML=({shape:shapeFields,fabric:fabricFields,trim:trimFields,summary:summaryFields})[tab]();
+      if(keep){
+        const next=Array.from(fields.querySelectorAll('[data-key]')).find(el=>el.dataset.key===keep.key && el.dataset.value===keep.value);
+        if(next) next.focus({preventScroll:true});
+      }
+    }
+    function pick(key,value,control){
+      if(key==='fabricKey') fabricKey=value;
+      else if(key==='trimKey') trimKey=value;
+      else if(Object.hasOwn(INITIAL,key)){
+        const wasKnit=activeKnit(state);
+        const wasMaterial=state.material;
+        state[key]=key==='style'?Number(value):value;
+        if(state.shoulder!=='S' && state.collarType==='roll') state.collarType='1';
+        if(wasKnit!==activeKnit(state)) state.collar='';
+        if(!activeKnit(state) && ['all','collar'].includes(state.where)) state.where='lower';
+        if(key==='collarType' && activeKnit(state) && !wasKnit && state.where==='lower') state.where='all';
+        if(wasMaterial!==state.material && !Object.hasOwn(PALETTES[state.material],state.sleeve))state.sleeve='';
+      }
+      status.textContent='';manual.hidden=true;render(control);
+    }
+    function svgFile(){
+      const copy=drawing.cloneNode(true);
+      copy.removeAttribute('class');copy.setAttribute('viewBox','0 0 600 465');
+      copy.setAttribute('width','1200');copy.setAttribute('height','930');
+      return new Blob([new XMLSerializer().serializeToString(copy)],{type:'image/svg+xml;charset=utf-8'});
+    }
+    function download(blob,ext){
+      const url=URL.createObjectURL(blob),link=document.createElement('a');
+      link.href=url;link.download='Settlemier-'+modelCode(state)+'.'+ext;
+      root.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+    }
+    async function action(name){
+      if(name==='reset'){state={...INITIAL};tab='shape';zoom='front';fabricKey='body';trimKey='main';manual.hidden=true;
+        render(); root.querySelector('[data-tab="shape"]').focus({preventScroll:true});status.textContent='블랭크 자켓으로 돌아왔습니다.';return}
+      if(name==='svg'){download(svgFile(),'svg');status.textContent='SVG 도안을 저장했습니다.';return}
+      if(name==='png'){
+        const url=URL.createObjectURL(svgFile());
+        try {
+          const img=new Image();img.src=url;await img.decode();
+          const canvas=document.createElement('canvas');canvas.width=1200;canvas.height=930;
+          const ctx=canvas.getContext('2d');ctx.fillStyle='#f4f1e7';ctx.fillRect(0,0,1200,930);ctx.drawImage(img,0,0,1200,930);
+          const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+          if(!blob) throw new Error('PNG');download(blob,'png');status.textContent='PNG 도안을 저장했습니다.';
+        } catch {status.textContent='PNG를 저장할 수 없습니다. SVG 저장을 이용해 주세요.'}
+        finally {URL.revokeObjectURL(url)}return;
+      }
+      const value=name==='json'?JSON.stringify({model:modelCode(state),...state},null,2):
+        '세틀마이어 바시티 자켓\n'+summaryRows().map(([k,v])=>k+'  '+v).join('\n');
+      try {await navigator.clipboard.writeText(value);status.textContent='선택 사양을 복사했습니다.'}
+      catch {manual.hidden=false;manual.value=value;manual.focus();manual.select();
+        status.textContent='선택된 사양을 길게 누르거나 Ctrl+C로 복사해 주세요.'}
+    }
+    root.addEventListener('click',event=>{
+      const button=event.target.closest('button');if(!button||!root.contains(button)) return;
+      if(button.dataset.action){void action(button.dataset.action);return}
+      if(button.dataset.key){pick(button.dataset.key,button.dataset.value,button);return}
+      if(button.dataset.tab)tab=button.dataset.tab;
+      if(button.dataset.zoom)zoom=button.dataset.zoom;
+      status.textContent='';manual.hidden=true;render();
+    });
+    root.addEventListener('change',event=>{
+      if(event.target.matches('select[data-key]')) pick(event.target.dataset.key,event.target.value,event.target);
+    });
+    render();
+  }
+  document.querySelectorAll('.sj-workshop').forEach(mount);
+})();
+</script>
+</body></html>
