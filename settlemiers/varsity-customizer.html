@@ -44,6 +44,10 @@
 .sj-workshop .sj-row button {font-size:14px}
 .sj-workshop select {height:44px;max-width:100%;width:100%;border:1px solid #a7a495;background:#fffefa;border-radius:3px;padding:0 9px;font-size:16px}
 .sj-workshop .sj-duo {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+.sj-workshop .sj-trim-parts {margin:0 0 16px;border-block:1px solid var(--rule)}
+.sj-workshop .sj-trim-parts summary {padding:12px 0;min-height:44px;cursor:pointer;font-weight:bold}
+.sj-workshop .sj-trim-parts .sj-field {display:grid;grid-template-columns:4.5em minmax(0,1fr);align-items:center;gap:8px;margin:0 0 8px}
+.sj-workshop .sj-trim-parts label {margin:0}
 .sj-workshop .sj-colors {display:grid;grid-template-columns:repeat(auto-fit,minmax(106px,1fr));gap:5px}
 .sj-workshop .sj-chip {display:flex;align-items:center;gap:7px;text-align:left;font-size:13px;min-width:0;padding:5px 6px;overflow-wrap:anywhere}
 .sj-workshop .sj-dot {width:16px;height:19px;flex:0 0 auto;border:1px solid #0003;border-radius:2px;background:var(--sw)}
@@ -246,6 +250,7 @@
   const SHOULDERS = {S:'셋인',R:'래글런',GS:'거싯 셋인'};
   const COLLARS = {'1':'니트 카라',B:'바이런 카라',KB:'니트 바이런 카라',H:'후드',roll:'롤넥(숄카라)'};
   const LOCATIONS = {all:'카라·커프스·밑단',lower:'커프스·밑단',collar:'카라만',cuffs:'커프스만',hem:'밑단만'};
+  const TRIM_PARTS = {collar:'카라',hem:'밑단',cuffs:'소매'};
   const MATERIALS = {leather:'가죽',wool:'울'};
   const PARTS = {body:'몸판',sleeve:'소매',pocket:'포켓 입술',snap:'스냅',collar:'카라'};
   const TRIMS = {main:'바탕색',s:'스트라이프 색',f:'페더 색'};
@@ -269,6 +274,12 @@
   }
   function stripeApplies(part,state) {
     return state.where === 'all' || state.where === part || (state.where === 'lower' && part !== 'collar');
+  }
+  const knitParts = state => Object.keys(TRIM_PARTS).filter(part=>part!=='collar'||activeKnit(state));
+  const patternName = id => 'No.'+id+' '+STYLES[id-1][0];
+  // 부위에서 직접 선택한 패턴을 먼저 사용합니다. 공통 패턴 적용 대상 밖의 기본값은 9번 무지입니다.
+  function patternFor(part,state) {
+    return state.partStyles?.[part] ?? (stripeApplies(part,state)?state.style:9);
   }
   function stroke(d, width=1, opacity=.42, extra='') {
     return '<path d="'+d+'" fill="none" stroke="#29281f" stroke-width="'+width+'" opacity="'+opacity+'" stroke-linecap="round" stroke-linejoin="round" '+extra+'/>';
@@ -307,12 +318,11 @@
     function knitDetail(pair,area) {
       const [a,b]=pair;
       let detail='';
-      if (stripeApplies(area,st)) {
-        for (const [start,end,key] of STYLES[st.style-1][1]) {
+      const style=patternFor(area,st);
+      for (const [start,end,key] of STYLES[style-1][1]) {
           const band=strip(a,b,start,end);
           detail+=face(band,color(key,st));
-          if(st.style===15) detail+=face(band,ref(area==='collar'?'collar-digi':'digi'));
-        }
+          if(style===15) detail+=face(band,ref(area==='collar'?'collar-digi':'digi'));
       }
       // 촘촘한 편직 골은 띠와 직각으로 두며, 디테일 전체를 해당 파트에 클리핑합니다.
       function point(c,t) {
@@ -437,14 +447,15 @@
     const $=selector=>root.querySelector(selector);
     const drawing=$('.sj-drawing'),fields=$('.sj-fields'),status=$('.sj-status'),manual=$('.sj-manual');
     let state={...INITIAL},tab='shape',zoom='front',fabricKey='body',trimKey='main';
+    let partPanelOpen=false;
     // 어깨·카라 조합의 품번은 소나이 오더 가이드 1쪽을 따릅니다.
     const options=(pairs,selected)=>Object.entries(pairs).map(([value,label])=>
       '<option value="'+value+'"'+(String(selected)===value?' selected':'')+'>'+label+'</option>').join('');
     const choice=(key,value,label,selected)=>'<button type="button" data-key="'+key+'" data-value="'+value+
       '" aria-pressed="'+(String(selected)===String(value))+'">'+label+'</button>';
     const group=(title,buttons)=>'<fieldset class="sj-field"><legend>'+title+'</legend><div class="sj-row">'+buttons+'</div></fieldset>';
-    const select=(title,key,pairs,selected)=>'<div class="sj-field"><label for="'+uid+'-'+key+'">'+title+
-      '</label><select id="'+uid+'-'+key+'" data-key="'+key+'">'+options(pairs,selected)+'</select></div>';
+    const select=(title,key,pairs,selected,firstLabel='')=>'<div class="sj-field"><label for="'+uid+'-'+key+'">'+title+
+      '</label><select id="'+uid+'-'+key+'" data-key="'+key+'">'+(firstLabel?options({'':firstLabel},selected):'')+options(pairs,selected)+'</select></div>';
     const choices=(key,pairs,value)=>Object.entries(pairs).map(([v,l])=>choice(key,v,l,value)).join('');
     function colorName(key) {
       if(key==='collar'&&!state.collar) return activeKnit(state)?'트림 바탕색과 동일':'몸판과 동일';
@@ -478,9 +489,11 @@
         palette(fabricKey,PARTS[fabricKey]+' 색');
     }
     function trimFields(){
-      const list=Object.fromEntries(STYLES.map(([name],i)=>[i+1,'No.'+(i+1)+' '+name]));
+      const list=Object.fromEntries(STYLES.map((_,i)=>[i+1,patternName(i+1)]));
       const locations=activeKnit(state)?LOCATIONS:{lower:'커프스·밑단',cuffs:'커프스만',hem:'밑단만'};
-      const segments=STYLES[state.style-1][1], keys=['main',...Object.keys(TRIMS).filter(k=>segments.some(seg=>seg[2]===k))];
+      const parts=knitParts(state), segments=STYLES[state.style-1][1];
+      const used=parts.flatMap(part=>STYLES[patternFor(part,state)-1][1]);
+      const keys=['main',...['s','f'].filter(k=>[...segments,...used].some(seg=>seg[2]===k))];
       if(!keys.includes(trimKey)) trimKey='main';
       const colors=Object.fromEntries(keys.map(k=>[k,TRIMS[k]]));
       const stops=[],base=color('main',state);
@@ -491,19 +504,28 @@
       }
       if(last<1)stops.push(base+' '+last*100+'% 100%');
       const pattern='linear-gradient(90deg,'+stops.join(',')+')';
+      const individual=parts.map(part=>select(TRIM_PARTS[part]+' 패턴','pattern-'+part,list,state.partStyles?.[part]??'',
+        '공통 설정 따르기')).join('');
       return '<div'+(segments.length?' class="sj-duo"':'')+'>'+select('시보리 패턴','style',list,state.style)+
         (segments.length?select('줄무늬 적용 부위','where',locations,state.where):'')+'</div>'+
         '<span class="sj-band" role="img" aria-label="시보리 배색 견본" style="background:'+pattern+'"></span>'+
+        '<details class="sj-trim-parts"'+(partPanelOpen?' open':'')+'><summary>부위별 패턴 선택</summary>'+
+        individual+'<p class="sj-tip">따로 고른 패턴은 해당 부위에 적용됩니다. 편직 색상은 함께 사용합니다.</p></details>'+
         (keys.length>1?group('편직 색상',choices('trimKey',colors,trimKey)):'')+palette(trimKey,TRIMS[trimKey])+
         '<p class="sj-tip">Bright White, Lemon, Pink, Jade는 아크릴 트림 색상입니다.</p>';
     }
     function summaryRows(){
       const rows=[['모델',modelCode(state)+' · '+SHOULDERS[state.shoulder]+' / '+COLLARS[state.collarType]],
         ['몸판 울',colorName('body')],['소매 '+MATERIALS[state.material],colorName('sleeve')],
-        ['포켓 가죽',colorName('pocket')],['스냅',colorName('snap')],['카라 색',colorName('collar')],['니트 바탕색',colorName('main')],
-        ['트림 패턴','No.'+state.style+' '+STYLES[state.style-1][0]]];
-      const segs=STYLES[state.style-1][1];
-      if(segs.length) rows.push(['줄무늬 부위',LOCATIONS[state.where]]);
+        ['포켓 가죽',colorName('pocket')],['스냅',colorName('snap')],['카라 색',colorName('collar')],['니트 바탕색',colorName('main')]];
+      const parts=knitParts(state);
+      const segs=parts.flatMap(part=>STYLES[patternFor(part,state)-1][1]);
+      if(parts.some(part=>state.partStyles?.[part])){
+        for(const part of parts) rows.push([TRIM_PARTS[part]+' 트림 패턴',patternName(patternFor(part,state))]);
+      } else {
+        rows.push(['트림 패턴',patternName(state.style)]);
+        if(segs.length) rows.push(['줄무늬 부위',LOCATIONS[state.where]]);
+      }
       for(const k of ['s','f']) if(segs.some(seg=>seg[2]===k)) rows.push([TRIMS[k],colorName(k)]);
       rows.push(['가슴 패치',state.patch?'이니셜 '+state.patch+' (예시)':'없음']);
       return rows;
@@ -516,6 +538,8 @@
     }
     function render(restore) {
       const keep=restore?.matches('[data-key]')?{key:restore.dataset.key,value:restore.dataset.value}:null;
+      const openPanel=fields.querySelectorAll('.sj-trim-parts')[0];
+      if(openPanel) partPanelOpen=openPanel.open;
       root.querySelectorAll('[data-tab]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.tab===tab)));
       root.querySelectorAll('[data-zoom]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.zoom===zoom)));
       $('.sj-code').textContent='MODEL / '+modelCode(state);
@@ -532,6 +556,15 @@
     function pick(key,value,control){
       if(key==='fabricKey') fabricKey=value;
       else if(key==='trimKey') trimKey=value;
+      else if(key.startsWith('pattern-')){
+        const part=key.slice(8), style=Number(value);
+        if(!knitParts(state).includes(part) || (value!=='' && !STYLES[style-1])) return;
+        const overrides={...state.partStyles};
+        if(value==='') delete overrides[part];
+        else overrides[part]=style;
+        if(Object.keys(overrides).length) state.partStyles=overrides;
+        else delete state.partStyles;
+      }
       else if(Object.hasOwn(INITIAL,key)){
         const wasKnit=activeKnit(state);
         const wasMaterial=state.material;
@@ -559,7 +592,7 @@
       root.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
     }
     async function action(name){
-      if(name==='reset'){state={...INITIAL};tab='shape';zoom='front';fabricKey='body';trimKey='main';manual.hidden=true;
+      if(name==='reset'){state={...INITIAL};tab='shape';zoom='front';fabricKey='body';trimKey='main';partPanelOpen=false;manual.hidden=true;
         render(); root.querySelector('[data-tab="shape"]').focus({preventScroll:true});status.textContent='블랭크 자켓으로 돌아왔습니다.';return}
       if(name==='svg'){download(svgFile(),'svg');status.textContent='SVG 도안을 저장했습니다.';return}
       if(name==='png'){
@@ -573,7 +606,12 @@
         } catch {status.textContent='PNG를 저장할 수 없습니다. SVG 저장을 이용해 주세요.'}
         finally {URL.revokeObjectURL(url)}return;
       }
-      const value=name==='json'?JSON.stringify({model:modelCode(state),...state},null,2):
+      const spec={model:modelCode(state),...state};
+      const activeParts=knitParts(state);
+      if(activeParts.some(part=>state.partStyles?.[part])){
+        spec.partStyles=Object.fromEntries(activeParts.map(part=>[part,patternFor(part,state)]));
+      } else delete spec.partStyles;
+      const value=name==='json'?JSON.stringify(spec,null,2):
         '세틀마이어 바시티 자켓\n'+summaryRows().map(([k,v])=>k+'  '+v).join('\n');
       try {await navigator.clipboard.writeText(value);status.textContent='선택 사양을 복사했습니다.'}
       catch {manual.hidden=false;manual.value=value;manual.focus();manual.select();
