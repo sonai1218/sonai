@@ -536,6 +536,9 @@
         const wasKnit=activeKnit(state);
         const wasMaterial=state.material;
         state[key]=key==='style'?Number(value):value;
+        // 카라를 포함해 바탕색을 지정하면 이전 카라 단독 색을 풀어 공통 트림 색을 따르게 합니다.
+        const applyTrimBase = key==='main' || (key==='where' && state.main!=='');
+        if(applyTrimBase && activeKnit(state) && stripeApplies('collar',state)) state.collar='';
         if(state.shoulder!=='S' && state.collarType==='roll') state.collarType='1';
         if(wasKnit!==activeKnit(state)) state.collar='';
         if(!activeKnit(state) && ['all','collar'].includes(state.where)) state.where='lower';
