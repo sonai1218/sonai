@@ -286,8 +286,6 @@
     return curve(lo)+' L'+hi[6]+' '+hi[7]+' C'+[hi[4],hi[5],hi[2],hi[3],hi[0],hi[1]].join(' ')+' Z';
   }
   const curves = {
-  knit:[[266,41,246,56,230,98,265,110],[280,31,269,46,282,100,300,117]],
-    roll:[[258,39,223,58,224,120,299,127],[276,25,267,47,276,100,305,115]],
     cuff:[[51,352,66,357,90,366,111,373],[41,386,55,392,75,399,94,403]],
     hem:[[173,382,202,386,251,386,280,385],[176,417,209,421,255,421,280,420]]
   };
@@ -306,14 +304,14 @@
       def(name,'clipPath','',face(d,'#fff'));
       return '<g data-piece="'+name+'">'+face(d,fill)+'<g clip-path="'+ref(name)+'">'+detail+'</g>'+stroke(d,1.5,.78)+'</g>';
     }
-    function ribbon(name,pair,base,area) {
-      const [a,b]=pair, d=strip(a,b,0,1);
+    function knitDetail(pair,area) {
+      const [a,b]=pair;
       let detail='';
       if (stripeApplies(area,st)) {
         for (const [start,end,key] of STYLES[st.style-1][1]) {
           const band=strip(a,b,start,end);
           detail+=face(band,color(key,st));
-          if(st.style===15) detail+=face(band,ref('digi'));
+          if(st.style===15) detail+=face(band,ref(area==='collar'?'collar-digi':'digi'));
         }
       }
       // 촘촘한 편직 골은 띠와 직각으로 두며, 디테일 전체를 해당 파트에 클리핑합니다.
@@ -323,9 +321,18 @@
       }
       const count=area==='hem'?55:34;
       for(let i=1;i<count;i++){
-        const t=i/count; detail+=stroke('M'+point(a,t).join(' ')+' L'+point(b,t).join(' '),.65,.20);
+        const t=i/count;
+        if(area==='collar'){
+          // 니트 골은 깃을 비스듬히 가로지르며 가장자리에서 끝납니다.
+          const left=point(a,t),right=point(b,t);
+          left[1]+=2.2;right[1]-=2.2;
+          detail+=stroke('M'+contour(left,right,-.9).join(' ')+' L'+contour(left,right,1.8).join(' '),.48,.22);
+        } else detail+=stroke('M'+point(a,t).join(' ')+' L'+point(b,t).join(' '),.65,.20);
       }
-      return part(name,d,base,detail);
+      return detail;
+    }
+    function ribbon(name,pair,base,area) {
+      return part(name,strip(...pair,0,1),base,knitDetail(pair,area));
     }
     // 소매와 몸판이 공유하는 암홀. 역방향으로도 같은 제어점을 사용해야 경계가 벌어지지 않습니다.
     const raglan=st.shoulder==='R';
@@ -355,34 +362,60 @@
     garment+=both(pocket);
     // 앞단 아래까지 이어지는 울 여밈과 가운데 스냅 두 개.
     const tab='M278 384 Q300 385 322 384 L322 420 Q300 421 278 420 Z';
-    garment+=part('hem-placket',tab,body,face(tab,ref('grain')))+stroke('M295 113L295 420',2,.78)+
-      stroke('M291.5 119L291.5 418',.75,.40,'stroke-dasharray="2 2"');
+    const frontNeck={ '1':106,B:101,KB:101,roll:117,H:105 }[st.collarType];
+    garment+=part('hem-placket',tab,body,face(tab,ref('grain')))+stroke('M295 '+frontNeck+' L295 420',2,.78)+
+      stroke('M291.5 '+(frontNeck+2)+' L291.5 418',.75,.40,'stroke-dasharray="2 2"');
     const collarBase=color('collar',st);
-    const back='M249 66 Q254 41 273 31 Q297 21 327 31 Q345 41 351 66 L312 106 H287 Z';
-    const lining='M267 66 Q300 51 333 66 Q325 96 300 118 Q276 100 267 66 Z';
-    garment+=part('back-collar',back,collarBase,stroke('M266 51 Q300 36 334 51',1.5,.44))+
-      part('neck-opening',lining,'#302f29',stroke('M279 74 Q300 65 321 74',2,.9));
-    if(st.collarType==='1' || st.collarType==='roll'){
-      const roll=st.collarType==='roll';
-      garment+=both(ribbon('collar',curves[roll?'roll':'knit'],collarBase,'collar'));
-      if(roll) garment+=both(stroke('M266 38 Q237 73 249 97',1.4,.33));
-    } else if(st.collarType==='H'){
-      const hood='M299 118 Q265 115 242 103 Q226 87 229 62 Q226 32 245 23 Q266 12 300 14 Q334 12 355 23 Q374 32 371 62 Q374 87 358 103 Q335 115 301 118 Q328 91 334 53 Q301 36 266 53 Q271 90 299 118 Z';
-      garment+=part('hood',hood,collarBase,face(hood,ref('grain'))+stroke('M233 67 Q236 37 257 34 Q300 23 343 34 Q363 40 367 66',1.3,.5));
+    // 카라의 바깥선과 편직 방향은 별개입니다. 줄무늬를 끝까지 먼저 그린 뒤 실제 봉제선에서 잘라냅니다.
+    def('collar-digi','pattern','patternUnits="userSpaceOnUse" width="4" height="5"',
+      '<path fill="'+collarBase+'" d="M0 0h1v1H0zM2 2h1v1H2zM.5 3.5h.8v1H.5z"/>');
+    def('neck-rib','pattern','patternUnits="userSpaceOnUse" width="2.4" height="6"',
+      '<path d="M.6 0v6" stroke="#181813" stroke-width=".62" opacity=".22"/>');
+    def('fold','linearGradient','x1="0" x2="1" y1=".1" y2=".45"',
+      '<stop stop-color="#171613" stop-opacity=".12"/><stop offset=".33" stop-color="white" stop-opacity=".10"/><stop offset=".72" stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="#191713" stop-opacity=".22"/>');
+    if(st.collarType==='H'){
+      // 오더 가이드의 후드는 뒤로 누운 상태로, 긴 가로 입구와 앞쪽으로 돌아오는 양옆의 접힘이 보입니다.
+      const throat='M271 69 Q300 63 329 69 L311 103 Q300 107 289 103 Z';
+      garment+=part('neck-opening',throat,'#46453e');
+      const hood='M300 35 C277 35 254 35 238 39 C227 42 225 51 226 62 C226 77 234 86 247 85 Q254 85 260 82 C268 97 282 104 296 105 L296 81 Q296 68 286 64 C275 59 255 60 245 54 Q240 51 242 47 C254 41 278 43 300 44 C322 43 346 41 358 47 Q360 51 355 54 C345 60 325 59 314 64 Q304 68 304 81 L304 105 C318 104 332 97 340 82 Q346 85 353 85 C366 86 374 77 374 62 C375 51 373 42 362 39 C346 35 323 35 300 35 Z';
+      const well='M237 46 Q264 36 300 40 Q340 38 363 46 Q366 62 336 66 L306 79 Q300 82 294 79 L264 66 Q236 62 237 46 Z';
+      garment+=part('back-collar',well,collarBase,face(well,'#0002')+stroke('M252 48 Q269 51 281 50',.8,.27));
+      garment+=part('hood',hood,collarBase,face(hood,ref('grain'))+
+        both(stroke('M247 85 Q252 85 262 80 Q266 78 270 77',1.15,.55))+
+        both(stroke('M231 53 Q231 48 241 47',1,.30)));
     } else {
-      // 바이런의 앞쪽 뾰족한 끝. 니트 바이런의 줄무늬도 같은 외곽 안에만 표시합니다.
-      const flap='M270 36 Q250 46 238 64 Q241 89 251 114 L298 89 Q283 66 282 40 Z';
-      let details=face(flap,ref('grain'))+stroke('M241 65q4 24 12 43l40-20',.85,.45);
-      if(st.collarType==='KB'){
-        const a=[259,39,247,59,240,86,243,119], b=[283,36,277,58,280,86,285,110];
-        const segments=stripeApplies('collar',st)?STYLES[st.style-1][1]:[];
-        for(const [start,end,key] of segments){
-          const band=strip(a,b,start,end);details+=face(band,color(key,st));
-          if(st.style===15)details+=face(band,ref('digi'));
-        }
-        for(let i=0;i<32;i++) details+=stroke('M230 '+(41+2.6*i)+'l73 24',.7,.20);
+      const roll=st.collarType==='roll';
+      const byron=st.collarType==='B'||st.collarType==='KB';
+      // 뒷목의 접힌 립, 그 아래 안감, 앞쪽 깃을 뒤에서 앞으로 겹칩니다.
+      const back=roll?'M267 45 Q270 27 282 25 Q300 22 318 25 Q330 27 333 45 L327 68 Q300 61 273 68 Z':
+        'M264 39 Q265 34 271 36 Q298 42 329 36 Q335 34 336 39 L332 70 Q300 77 268 70 Z';
+      const binding=roll?'M270 65 Q300 58 330 65':'M268 68 Q300 75 332 68';
+      const opening=roll?'M264 64 Q300 56 336 64 L322 99 Q312 111 300 116 Q285 109 277 96 Z':
+        'M264 67 Q300 74 336 67 Q331 91 308 102 L300 106 L292 102 Q270 89 264 67 Z';
+      garment+=part('neck-opening',opening,'#4b4840',face(opening,ref('grain')))+
+        part('back-collar',back,collarBase,face(back,st.collarType==='B'?ref('grain'):ref('neck-rib'))+
+          face(back,'#0002')+stroke(binding,1.1,.55));
+      let front, guides, details;
+      if(byron){
+        // 바이런 깃 끝과 앞여밈 사이에는 접힌 깃의 아랫면이 드러납니다.
+        const stand='M253 68 C269 73 285 83 300 101 Q278 102 262 94 Z';
+        const underside=st.collarType==='KB'?knitDetail([[259,67,267,72,273,91,274,109],[284,67,292,75,298,93,300,106]],'collar'):face(stand,ref('grain'));
+        garment+=both(part('under-collar',stand,collarBase,underside+face(stand,'#16151033')));
+        front='M266 37 C263 47 250 58 242 65 C241 76 251 96 260 112 Q263 119 266 113 C273 100 273 89 281 85 Q291 82 299 101 L300 101 C297 87 287 76 280 66 C272 55 267 45 266 37 Z';
+        guides=[[243,29,231,59,251,101,253,125],[271,25,270,61,291,91,310,111]];
+        details=st.collarType==='KB'?knitDetail(guides,'collar'):face(front,ref('grain'));
+        details+=stroke('M245 68 Q246 84 262.5 111',.75,.36);
+      } else if(roll){
+        front='M282 25 C269 24 262 36 252 47 Q244 55 234 63 C231 79 244 101 265 111 Q282 119 300 117 C289 101 278 77 274 55 Q269 32 282 25 Z';
+        guides=[[250,19,220,48,236,99,274,126],[280,17,262,52,280,97,304,120]];
+        details=knitDetail(guides,'collar')+face(front,ref('fold'));
+      } else {
+        front='M266 37 C260 46 250 56 241 65 C246 83 263 104 292 106 Q297 106.5 300 106 C297 93 288 80 281 69 C271 54 265 43 266 37 Z';
+        guides=[[245,26,234,48,251,92,266,117],[270,25,265,51,285,88,304,115]];
+        details=knitDetail(guides,'collar');
       }
-      garment+=both(part('collar',flap,collarBase,details));
+      garment+=both(part('collar',front,collarBase,details));
+      if(!byron && !roll) garment+=both(stroke('M241 67 C246 84 264 106 296 108',.8,.38));
     }
     if(st.patch){
       const letter='<text x="363" y="215" text-anchor="middle" font-family="Georgia,serif" font-size="48" font-weight="bold" fill="#f0dfb5" stroke="#554033" stroke-width="2.4" paint-order="stroke">'+st.patch+'</text>';
@@ -390,7 +423,7 @@
     }
     const snap=color('snap',st);
     const metal=['Silver','Antique Silver','Brass','Antique Brass','Nickle','Ant. Nickle'].includes(st.snap);
-    for(const cy of [133,184,235,286,337,391,409]){
+    for(const cy of [frontNeck+12,184,235,286,337,391,409]){
       garment+='<g data-piece="snap"><circle cx="303" cy="'+cy+'" r="4.7" fill="'+snap+'" stroke="'+ink+'" stroke-width=".85"/>'+
       '<path d="M300.4 '+(cy-.5)+'q.6-2.2 3.3-2.3" stroke="white" opacity="'+(metal?.85:.45)+'" stroke-width="1.05" fill="none"/></g>';
     }
